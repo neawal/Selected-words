@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>11+ Selected Letters Quiz</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #cbd5e1;
+            --success-color: #16a34a;
+            --error-color: #dc2626;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .instructions {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+
+        /* Sticky Timer Bar */
+        .timer-bar {
+            position: sticky;
+            top: 10px;
+            z-index: 1000;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #dc2626;
+            background: #fef2f2;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            border: 1px solid #fecaca;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            display: none; /* Hidden until quiz starts */
+        }
+
+        /* Welcome screen styling */
+        #welcome-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        #welcome-screen h2 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        #welcome-screen p {
+            color: #475569;
+            margin-bottom: 30px;
+            font-size: 1.05rem;
+        }
+
+        #quiz-section {
+            display: none; /* Hidden until start button is clicked */
+        }
+
+        .question-card {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .question-header {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+
+        .source-word {
+            font-size: 0.9rem;
+            color: #475569;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .source-word span {
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: 2px;
+        }
+
+        .boxes-container {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .letter-box {
+            width: 35px;
+            height: 38px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+            border: 2px solid var(--border-color);
+            border-radius: 4px;
+            background: #ffffff;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .letter-box:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .letter-box.correct {
+            border-color: var(--success-color);
+            background-color: #f0fdf4;
+            color: var(--success-color);
+        }
+
+        .letter-box.incorrect {
+            border-color: var(--error-color);
+            background-color: #fef2f2;
+            color: var(--error-color);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button.secondary {
+            background-color: #64748b;
+        }
+
+        button.secondary:hover {
+            background-color: #475569;
+        }
+
+        #results-container {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .review-box {
+            font-size: 0.9rem;
+            margin-top: 8px;
+            padding: 8px;
+            border-radius: 4px;
+        }
+        .review-correct { background-color: #f0fdf4; color: #166534; }
+        .review-incorrect { background-color: #fef2f2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>11+ Selected Letters</h1>
+    <div class="instructions">Use only the letters from the SOURCE WORD to make the answer that matches the clue.</div>
+    
+    <!-- Welcome Screen with Start Button -->
+    <div id="welcome-screen">
+        <h2>Ready to begin your practice test?</h2>
+        <p>You will have <strong>10 minutes</strong> to complete <strong>21 questions</strong> randomly chosen from your word bank. The timer will start as soon as you click the button below.</p>
+        <button onclick="startQuiz()" style="font-size: 1.1rem; padding: 14px 32px;">Start Quiz</button>
+    </div>
+
+    <!-- Quiz Section (Hidden initially) -->
+    <div id="quiz-section">
+        <!-- Sticky Timer stays on screen as you scroll down -->
+        <div id="timer-display" class="timer-bar">Time Remaining: 10:00</div>
+
+        <div id="quiz-container">
+            <!-- Dynamic questions injected here -->
+        </div>
+
+        <div class="actions" id="submit-actions">
+            <button onclick="submitQuiz()">Finish & Check Answers</button>
+        </div>
+    </div>
+
+    <div id="results-container">
+        <h2 id="score-summary" style="text-align: center; color: var(--primary-color);"></h2>
+        <div class="actions">
+            <button onclick="resetToWelcome()">Back to Home / Try Another Test</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Master database containing all the words from your source document
+    const allWords = [
+        { clue: "A series of connected railway carriages that travel on tracks.", source: "EXTRAORDINARY", answer: "TRAIN" },
+        { clue: "The sharp, pointed part of an insect used for defence or attack.", source: "MISUNDERSTANDING", answer: "STING" },
+        { clue: "A person who judges and evaluates books, films or ideas.", source: "CHARACTERISTIC", answer: "CRITIC" },
+        { clue: "To continue to keep possession of something.", source: "REPRESENTATION", answer: "RETAIN" },
+        { clue: "The organ responsible for thought, memory and reasoning.", source: "CELEBRATION", answer: "BRAIN" },
+        { clue: "To damage or ruin something by treating it badly.", source: "RESPONSIBILITY", answer: "SPOIL" },
+        { clue: "A narrow projecting edge, especially on a wall or cliff.", source: "ACKNOWLEDGEMENT", answer: "LEDGE" },
+        { clue: "Relating to the mind or the process of thinking.", source: "ENVIRONMENTAL", answer: "MENTAL" },
+        { clue: "Pressure or stress caused by great effort or demand.", source: "ADMINISTRATION", answer: "STRAIN" },
+        { clue: "Showing courage when facing danger or difficulty.", source: "COLLABORATIVE", answer: "BRAVE" },
+        { clue: "Able to move or think quickly and easily.", source: "AGRICULTURE", answer: "AGILE" },
+        { clue: "Able to move with speed and flexibility.", source: "IMAGINABLE", answer: "AGILE" },
+        { clue: "In short supply; difficult to find.", source: "MISCHARACTERISED", answer: "SCARCE" },
+        { clue: "Great fear or anxiety about something that may happen.", source: "UNDERESTIMATED", answer: "DREAD" },
+        { clue: "Weak or delicate, especially because of age or illness.", source: "AFFIRMATIVELY", answer: "FRAIL" },
+        { clue: "Expressed clearly and easy to understand.", source: "MALFUNCTIONED", answer: "LUCID" },
+        { clue: "More than enough; plentiful or spacious.", source: "TRAMPOLINE", answer: "AMPLE" },
+        { clue: "Extremely rough, severe or unpleasant.", source: "NIGHTMARISH", answer: "HARSH" },
+        { clue: "A feeling of satisfaction in your own achievements or abilities.", source: "REPRIMANDED", answer: "PRIDE" },
+        { clue: "A person who is unwilling to spend money.", source: "ADMINISTERED", answer: "MISER" },
+        { clue: "The relationship in size or amount between two things.", source: "ABBREVIATION", answer: "RATIO" },
+        { clue: "A substance with a low pH that reacts with alkalis.", source: "ACCIDENTALLY", answer: "ACID" },
+        { clue: "The best possible; perfectly suited to a purpose.", source: "CONFIDENTIAL", answer: "IDEAL" },
+        { clue: "A continuous dull pain.", source: "ACCOMPLISHMENT", answer: "ACHE" },
+        { clue: "To rise from a sitting or lying position.", source: "ADVERTISEMENT", answer: "ARISE" },
+        { clue: "The complete amount; including everything.", source: "AUTOMATICALLY", answer: "TOTAL" },
+        { clue: "Makes an effort or attempt to succeed.", source: "BUTTERFLIES", answer: "TRIES" },
+        { clue: "Free from dirt, marks or stains.", source: "CELEBRATING", answer: "CLEAN" },
+        { clue: "A thick rope or wire used for carrying electricity or supporting weight.", source: "COMFORTABLE", answer: "CABLE" },
+        { clue: "The hard skeleton formed by tiny sea animals.", source: "CONGRATULATIONS", answer: "CORAL" },
+        { clue: "To calculate the total number or amount.", source: "COMMUNICATION", answer: "COUNT" },
+        { clue: "A flat dish from which food is eaten.", source: "COMPLICATED", answer: "PLATE" },
+        { clue: "A vast body of salt water covering much of the Earth's surface.", source: "CONCENTRATION", answer: "OCEAN" },
+        { clue: "Coming at the end; concluding.", source: "PROFESSIONAL", answer: "FINAL" },
+        { clue: "To place something over another object to protect or conceal it.", source: "CONVERSATION", answer: "COVER" },
+        { clue: "A channel that carries away water or other liquid.", source: "DECORATION", answer: "DRAIN" },
+        { clue: "A personal record of daily events and thoughts.", source: "DICTIONARY", answer: "DIARY" },
+        { clue: "Covered with dirt or not clean.", source: "DIFFERENTLY", answer: "DIRTY" },
+        { clue: "The colour commonly associated with grass and leaves.", source: "DISAGREEMENT", answer: "GREEN" },
+        { clue: "A long weapon with a pointed tip designed for throwing or thrusting.", source: "DISAPPEARING", answer: "SPEAR" },
+        { clue: "A person recognised for exceptional goodness or holiness.", source: "DISAPPOINTMENT", answer: "SAINT" },
+        { clue: "The column of bones running down the centre of the back.", source: "DISAPPOINTMENT", answer: "SPINE" },
+        { clue: "A formal examination of evidence in a court of law.", source: "ELECTRICAL", answer: "TRIAL" },
+        { clue: "Compassion or forgiveness shown towards someone.", source: "EMERGENCY", answer: "MERCY" },
+        { clue: "An enclosed area used for tennis or legal proceedings, depending on the context.", source: "ENCOURAGEMENT", answer: "COURT" },
+        { clue: "British coins worth one hundredth of a pound.", source: "EXPERIENCE", answer: "PENCE" },
+        { clue: "A hard substance, such as iron or copper, that is usually shiny and conducts heat and electricity.", source: "EXPERIMENTAL", answer: "METAL" },
+        { clue: "Simple in style; not decorated or elaborate.", source: "EXPLANATION", answer: "PLAIN" },
+        { clue: "A living organism that usually grows in soil and makes its own food using sunlight.", source: "EXPLANATION", answer: "PLANT" },
+        { clue: "A mythical creature often shown with wings and magical powers.", source: "FAMILIARITY", answer: "FAIRY" }
+    ];
+
+    let currentQuestions = [];
+    let timerInterval;
+    let timeLeft = 600; // 10 minutes in seconds
+
+    function startQuiz() {
+        clearInterval(timerInterval);
+        timeLeft = 600;
+        
+        // Hide welcome screen, show quiz section and timer bar
+        document.getElementById('welcome-screen').style.display = 'none';
+        document.getElementById('results-container').style.display = 'none';
+        document.getElementById('quiz-section').style.display = 'block';
+        document.getElementById('timer-display').style.display = 'block';
+        document.getElementById('submit-actions').style.display = 'flex';
+        
+        // Randomly pick 21 questions
+        let shuffled = [...allWords].sort(() => 0.5 - Math.random());
+        currentQuestions = shuffled.slice(0, Math.min(21, shuffled.length));
+
+        buildQuizHTML();
+        startTimer();
+    }
+
+    function buildQuizHTML() {
+        const quizContainer = document.getElementById('quiz-container');
+        quizContainer.innerHTML = "";
+
+        currentQuestions.forEach((q, qIndex) => {
+            let card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `q-card-${qIndex}`;
+
+            let header = document.createElement('div');
+            header.className = 'question-header';
+            header.innerText = `${qIndex + 1}. Clue: ${q.clue}`;
+
+            let source = document.createElement('div');
+            source.className = 'source-word';
+            source.innerHTML = `SOURCE WORD: <span>${q.source}</span>`;
+
+            let boxesContainer = document.createElement('div');
+            boxesContainer.className = 'boxes-container';
+            boxesContainer.id = `boxes-${qIndex}`;
+
+            for (let i = 0; i < q.answer.length; i++) {
+                let input = document.createElement('input');
+                input.type = 'text';
+                input.maxLength = 1;
+                input.className = 'letter-box';
+                input.dataset.question = qIndex;
+                input.dataset.index = i;
+
+                input.addEventListener('input', (e) => {
+                    const val = e.target.value.toUpperCase();
+                    e.target.value = val;
+                    if (val && e.target.nextElementSibling) {
+                        e.target.nextElementSibling.focus();
+                    }
+                });
+
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !e.target.value && e.target.previousElementSibling) {
+                        e.target.previousElementSibling.focus();
+                    }
+                });
+
+                boxesContainer.appendChild(input);
+            }
+
+            card.appendChild(header);
+            card.appendChild(source);
+            card.appendChild(boxesContainer);
+            
+            let reviewDiv = document.createElement('div');
+            reviewDiv.id = `review-${qIndex}`;
+            card.appendChild(reviewDiv);
+
+            quizContainer.appendChild(card);
+        });
+    }
+
+    function startTimer() {
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay();
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                submitQuiz();
+                alert("Time's up! Your answers have been automatically submitted.");
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        let mins = Math.floor(timeLeft / 60);
+        let secs = timeLeft % 60;
+        document.getElementById('timer-display').innerText = `Time Remaining: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function submitQuiz() {
+        clearInterval(timerInterval);
+        let correctCount = 0;
+
+        currentQuestions.forEach((q, qIndex) => {
+            const boxes = document.querySelectorAll(`input[data-question='${qIndex}']`);
+            let userAnswer = "";
+            boxes.forEach(box => userAnswer += box.value.toUpperCase());
+
+            let isCardCorrect = (userAnswer === q.answer.toUpperCase());
+            if (isCardCorrect) correctCount++;
+
+            boxes.forEach((box, i) => {
+                box.disabled = true;
+                const expectedLetter = q.answer[i].toUpperCase();
+                if (box.value.toUpperCase() === expectedLetter) {
+                    box.classList.add('correct');
+                } else {
+                    box.classList.add('incorrect');
+                }
+            });
+
+            let reviewDiv = document.getElementById(`review-${qIndex}`);
+            if (isCardCorrect) {
+                reviewDiv.className = "review-box review-correct";
+                reviewDiv.innerHTML = `<strong>Correct!</strong> Your answer: ${userAnswer}`;
+            } else {
+                reviewDiv.className = "review-box review-incorrect";
+                reviewDiv.innerHTML = `<strong>Incorrect.</strong> Your answer: "${userAnswer || '(blank)'}" | Correct Answer: <strong>${q.answer}</strong>`;
+            }
+        });
+
+        document.getElementById('submit-actions').style.display = 'none';
+        document.getElementById('timer-display').style.display = 'none';
+        const resultsContainer = document.getElementById('results-container');
+        resultsContainer.style.display = 'block';
+        document.getElementById('score-summary').innerText = `You scored ${correctCount} out of ${currentQuestions.length}!`;
+        resultsContainer.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetToWelcome() {
+        clearInterval(timerInterval);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.getElementById('quiz-section').style.display = 'none';
+        document.getElementById('results-container').style.display = 'none';
+        document.getElementById('timer-display').style.display = 'none';
+        document.getElementById('welcome-screen').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
